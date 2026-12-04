@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarik Tambang Kemerdekaan — Kuis Lembaga Negara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;700;800&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#2E86D6;
+    --sky-mid:#6FB8E8;
+    --sky-bottom:#BEE3F5;
+    --grass-dark:#2F6B33;
+    --grass-light:#4F9350;
+    --merah:#CE1126;
+    --merah-dark:#8F0C1B;
+    --putih:#FFFFFF;
+    --putih-shade:#E7E1CE;
+    --rope:#C9A66B;
+    --rope-dark:#8B6F47;
+    --bamboo:#B8945F;
+    --bamboo-dark:#7A5230;
+    --gold:#FFC93C;
+    --ink:#2B1B12;
+    --chalk:#FFF8E7;
+    --board:#3B2A1E;
+    --green-ok:#2E9E4F;
+    --false-red:#C23B3B;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Nunito',sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    background:
+      linear-gradient(#1E6BB8 0%, var(--sky-top) 12%, var(--sky-mid) 42%, var(--sky-bottom) 62%, var(--grass-light) 62%, var(--grass-dark) 100%);
+    background-attachment:fixed;
+    overflow-x:hidden;
+    position:relative;
+    padding-bottom:40px;
+  }
+  *:focus-visible{outline:3px solid var(--gold); outline-offset:3px; border-radius:4px;}
+
+  /* ---------- sky decor ---------- */
+  .cloud{position:absolute; background:rgba(255,255,255,.85); border-radius:50px; z-index:0; pointer-events:none;}
+  .cloud::before,.cloud::after{content:'';position:absolute;background:inherit;border-radius:50%;}
+  .cloud1{width:90px;height:32px; top:6%; left:8%;}
+  .cloud1::before{width:50px;height:50px; top:-24px; left:8px;}
+  .cloud1::after{width:38px;height:38px; top:-16px; left:44px;}
+  .cloud2{width:70px;height:26px; top:11%; right:10%;}
+  .cloud2::before{width:38px;height:38px; top:-18px; left:6px;}
+  .cloud2::after{width:30px;height:30px; top:-12px; left:34px;}
+  .cloud3{width:60px;height:22px; top:5%; left:44%;}
+  .cloud3::before{width:30px;height:30px; top:-14px; left:4px;}
+  .cloud3::after{width:24px;height:24px; top:-10px; left:28px;}
+  .sun{position:absolute; top:-40px; right:6%; width:130px; height:130px; border-radius:50%;
+    background:radial-gradient(circle, #FFE27A 0%, #FFC93C 55%, rgba(255,201,60,0) 75%);
+    z-index:0; pointer-events:none;}
+
+  /* ---------- bunting garland ---------- */
+  .bunting-wrap{position:relative; width:100%; max-width:760px; margin:0 auto; padding-top:14px; z-index:2;}
+  .bunting{display:flex; justify-content:space-between; align-items:flex-start; padding:0 3%;}
+  .pennant-string{position:absolute; top:22px; left:2%; right:2%; height:2px; background:linear-gradient(90deg, rgba(255,255,255,.6), rgba(255,255,255,.9), rgba(255,255,255,.6));}
+  .pennant{width:26px; height:34px; clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top center; animation:sway 3.2s ease-in-out infinite;}
+  .pennant:nth-child(odd){background:var(--merah);}
+  .pennant:nth-child(even){background:var(--putih); box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);}
+  @keyframes sway{0%,100%{transform:rotate(-6deg);}50%{transform:rotate(6deg);}}
+
+  /* ---------- layout ---------- */
+  .app{position:relative; z-index:2; max-width:760px; margin:6px auto 0; padding:0 16px;}
+  header{text-align:center; margin:10px 0 18px;}
+  .badge-stamp{
+    display:inline-block; font-family:'Permanent Marker', cursive; font-size:.8rem; letter-spacing:.06em;
+    color:var(--merah-dark); background:var(--chalk); border:2px dashed var(--merah-dark);
+    border-radius:50%; width:110px; height:110px; line-height:1.15; padding-top:26px;
+    transform:rotate(-8deg); box-shadow:0 3px 8px rgba(0,0,0,.2); margin-bottom:6px;
+  }
+  h1{font-family:'Baloo 2',sans-serif; font-weight:800; font-size:clamp(1.6rem,5vw,2.5rem); margin:6px 0 2px; color:var(--chalk); text-shadow:0 3px 0 var(--merah-dark), 0 3px 10px rgba(0,0,0,.35);}
+  .subtitle{font-weight:700; color:var(--chalk); opacity:.95; margin:0; font-size:clamp(.85rem,2.4vw,1.05rem); text-shadow:0 2px 6px rgba(0,0,0,.35);}
+
+  .stage{
+    background:var(--chalk);
+    border-radius:22px;
+    padding:22px clamp(14px,4vw,30px) 26px;
+    box-shadow:0 14px 0 var(--bamboo-dark), 0 18px 30px rgba(0,0,0,.35);
+    border:6px solid var(--bamboo);
+    background-image:
+      linear-gradient(var(--chalk),var(--chalk)),
+      repeating-linear-gradient(180deg, var(--bamboo-dark) 0 4px, transparent 4px 46px);
+    background-origin:border-box;
+    background-clip:padding-box, border-box;
+    position:relative;
+  }
+  .hidden{display:none !important;}
+
+  /* ---------- mute button ---------- */
+  .mute-btn{
+    position:absolute; top:10px; right:10px; z-index:5;
+    width:38px; height:38px; border-radius:50%; border:2px solid var(--bamboo-dark);
+    background:var(--chalk); cursor:pointer; font-size:1.05rem; line-height:1;
+    box-shadow:0 3px 0 var(--bamboo-dark);
+  }
+  .mute-btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--bamboo-dark);}
+
+  /* ---------- setup screen ---------- */
+  .team-form{display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; margin:8px 0 20px;}
+  .team-card{flex:1 1 200px; max-width:240px; border-radius:14px; padding:14px; text-align:center; box-shadow:0 4px 0 rgba(0,0,0,.15);}
+  .team-card.merah{background:linear-gradient(180deg,#E5273D,var(--merah)); color:#fff;}
+  .team-card.putih{background:linear-gradient(180deg,#ffffff,var(--putih-shade)); color:var(--ink); border:2px solid #D8CEB0;}
+  .team-card label{display:block; font-weight:800; font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; opacity:.9;}
+  .team-card input{width:100%; padding:9px 10px; border-radius:8px; border:none; font-family:'Nunito'; font-weight:700; text-align:center; font-size:1rem;}
+  .team-card .key-hint{display:block; margin-top:8px; font-size:.72rem; font-weight:700; opacity:.9;}
+  .vs-badge{font-family:'Baloo 2'; font-weight:800; font-size:1.3rem; color:var(--bamboo-dark); background:var(--gold); width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 0 #C99A1E; flex:0 0 auto;}
+
+  .btn-start{
+    display:block; margin:0 auto; font-family:'Baloo 2'; font-weight:700; font-size:1.15rem;
+    background:linear-gradient(180deg,#33A34D,var(--green-ok)); color:#fff; border:none;
+    padding:14px 34px; border-radius:40px; cursor:pointer; box-shadow:0 5px 0 #1F7A38;
+    transition:transform .08s ease;
+  }
+  .btn-start:hover{filter:brightness(1.05);}
+  .btn-start:active{transform:translateY(3px); box-shadow:0 2px 0 #1F7A38;}
+  .setup-hint{text-align:center; font-size:.85rem; color:#6b5a44; margin-top:14px;}
+
+  /* ---------- scoreboard ---------- */
+  .scoreboard{
+    background:var(--board); border-radius:12px; padding:10px 16px; display:flex; align-items:center; justify-content:space-between;
+    box-shadow:inset 0 0 0 2px #241811, 0 4px 0 var(--bamboo-dark); margin-bottom:18px; gap:8px;
+  }
+  .scoreboard .team-name{font-family:'Permanent Marker'; color:#eee0c8; font-size:clamp(.85rem,2.6vw,1.1rem); opacity:.55; transition:all .25s ease; text-align:center; flex:1;}
+  .scoreboard .team-name.active{opacity:1; color:var(--gold); text-shadow:0 0 8px rgba(255,201,60,.7);}
+  .round-label{font-family:'Nunito'; font-weight:800; color:#fff; font-size:.75rem; background:rgba(255,255,255,.12); border-radius:20px; padding:4px 10px; white-space:nowrap;}
+
+  /* ---------- rope arena ---------- */
+  .rope-arena{display:flex; align-items:center; gap:6px; margin-bottom:8px;}
+  .end-post{display:flex; flex-direction:column; align-items:center; flex:0 0 auto; width:70px;}
+  .pole{width:10px; height:56px; border-radius:4px; background:repeating-linear-gradient(180deg, var(--bamboo) 0 9px, var(--bamboo-dark) 9px 11px); box-shadow:0 2px 3px rgba(0,0,0,.25);}
+  .pole-flag{width:0; height:0; border-top:16px solid transparent; border-bottom:16px solid transparent; margin-top:-52px;}
+  .end-post.left .pole-flag{border-left:22px solid var(--merah); margin-right:34px; align-self:flex-start; margin-left:10px;}
+  .end-post.right .pole-flag{border-right:22px solid var(--putih); box-shadow:none; align-self:flex-end; margin-right:10px;}
+  .end-post .label{margin-top:4px; font-size:.68rem; font-weight:800; text-align:center; max-width:70px; overflow-wrap:break-word; color:var(--bamboo-dark);}
+  .end-post .key-hint{margin-top:2px; font-size:.64rem; font-weight:700; text-align:center; color:#6b5a44; background:rgba(122,82,48,.12); border-radius:8px; padding:2px 5px;}
+
+  .rope-track{
+    position:relative; flex:1; height:64px; border-radius:32px; overflow:hidden;
+    background:linear-gradient(180deg,#6FA5D8,#5B93C6);
+    box-shadow:inset 0 0 0 3px #3E6E9E, inset 0 6px 14px rgba(0,0,0,.15);
+  }
+  .zone{position:absolute; top:0; bottom:0; width:16%; opacity:.35;}
+  .zone.z-left{left:0; background:linear-gradient(90deg, var(--merah), transparent);}
+  .zone.z-right{right:0; background:linear-gradient(270deg, var(--putih-shade), transparent);}
+  .center-line{position:absolute; left:50%; top:6px; bottom:6px; width:2px; background:repeating-linear-gradient(180deg,#fff 0 6px, transparent 6px 12px); opacity:.7;}
+  .rope-strand{position:absolute; left:4%; right:4%; top:50%; height:15px; transform:translateY(-50%); border-radius:8px;
+    background:repeating-linear-gradient(45deg, var(--rope) 0 7px, var(--rope-dark) 7px 14px);
+    box-shadow:0 3px 4px rgba(0,0,0,.3), inset 0 -2px 2px rgba(0,0,0,.2);}
+  .marker{
+    position:absolute; top:50%; left:50%; width:40px; height:30px;
+    background:linear-gradient(180deg,#E5273D,var(--merah));
+    clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);
+    transform:translate(-50%,-50%); transition:left .6s cubic-bezier(.34,1.56,.64,1);
+    box-shadow:0 3px 6px rgba(0,0,0,.35);
+  }
+  .marker::after{content:''; position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:12px; height:12px; border-radius:50%; background:var(--bamboo-dark); box-shadow:0 2px 2px rgba(0,0,0,.3);}
+  .marker.tug{animation:wobble .55s ease;}
+  @keyframes wobble{0%{transform:translate(-50%,-50%) rotate(0);}25%{transform:translate(-50%,-50%) rotate(-10deg);}55%{transform:translate(-50%,-50%) rotate(7deg);}80%{transform:translate(-50%,-50%) rotate(-4deg);}100%{transform:translate(-50%,-50%) rotate(0);}}
+
+  .turn-hint{text-align:center; font-family:'Baloo 2'; font-weight:700; font-size:1.05rem; color:var(--merah-dark); margin:12px 0 0;}
+  .turn-hint span{color:var(--bamboo-dark);}
+  .turn-keys{text-align:center; font-size:.8rem; font-weight:700; color:#6b5a44; margin:2px 0 6px;}
+  .turn-keys kbd{background:var(--board); color:var(--gold); border-radius:5px; padding:1px 7px; font-family:'Nunito'; font-weight:800; margin:0 2px;}
+
+  /* ---------- question card ---------- */
+  .question-card{
+    background:linear-gradient(180deg,#EAD7A8,#DCC48B);
+    border-radius:14px; padding:18px 18px 16px; margin-top:8px; position:relative;
+    box-shadow:0 4px 0 var(--bamboo-dark), inset 0 0 0 2px rgba(122,82,48,.3);
+  }
+  .nail{position:absolute; width:9px; height:9px; border-radius:50%; background:radial-gradient(circle at 30% 30%, #ddd, #888); box-shadow:0 1px 2px rgba(0,0,0,.4);}
+  .nail.tl{top:8px;left:8px;} .nail.tr{top:8px;right:8px;} .nail.bl{bottom:8px;left:8px;} .nail.br{bottom:8px;right:8px;}
+  .question-eyebrow{text-align:center; font-size:.7rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--bamboo-dark); opacity:.75; margin-bottom:6px;}
+  .question-text{font-weight:800; font-size:clamp(.95rem,2.6vw,1.15rem); text-align:center; margin:4px 10px 16px; line-height:1.4;}
+  .options{display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:420px; margin:0 auto;}
+  @media (max-width:480px){.options{grid-template-columns:1fr;}}
+  .option-btn{
+    font-family:'Baloo 2'; font-weight:700; font-size:1.05rem; text-align:center;
+    background:var(--chalk); border:2px solid var(--bamboo-dark); border-radius:12px;
+    padding:16px 10px; cursor:pointer; box-shadow:0 4px 0 var(--bamboo-dark);
+    transition:transform .08s ease, background .2s ease;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .option-btn.true-btn{background:linear-gradient(180deg,#E9FBEC,#CDEFD4); border-color:var(--green-ok);}
+  .option-btn.false-btn{background:linear-gradient(180deg,#FCE8E8,#F4C6C6); border-color:var(--false-red);}
+  .key-badge{font-family:'Nunito'; font-weight:800; font-size:.7rem; background:var(--board); color:var(--gold); border-radius:6px; padding:2px 8px;}
+  .option-btn:not(:disabled):hover{transform:translateY(-2px);}
+  .option-btn:not(:disabled):active{transform:translateY(2px); box-shadow:0 1px 0 var(--bamboo-dark);}
+  .option-btn:disabled{cursor:default;}
+  .option-btn.correct{box-shadow:0 4px 0 var(--green-ok), 0 0 0 3px rgba(46,158,79,.4);}
+  .option-btn.wrong{box-shadow:0 4px 0 var(--merah-dark), 0 0 0 3px rgba(143,12,27,.4);}
+  .option-btn.dim{opacity:.5;}
+
+  .feedback{text-align:center; font-weight:800; min-height:1.4em; margin-top:12px; font-size:.95rem;}
+  .feedback.ok{color:var(--green-ok);}
+  .feedback.no{color:var(--merah-dark);}
+
+  /* ---------- end screen ---------- */
+  .end-content{text-align:center; position:relative; padding:10px 0 4px;}
+  .trophy{font-size:3.2rem; display:block; margin-bottom:6px; animation:bounce 1s ease infinite;}
+  @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+  .winner-title{font-family:'Baloo 2'; font-weight:800; font-size:clamp(1.3rem,4.5vw,1.8rem); color:var(--merah-dark); margin:6px 0 2px;}
+  .winner-sub{font-weight:700; color:#6b5a44; margin-bottom:18px;}
+  .btn-restart{
+    font-family:'Baloo 2'; font-weight:700; font-size:1.05rem; background:linear-gradient(180deg,#FFD966,var(--gold));
+    color:var(--bamboo-dark); border:none; padding:12px 28px; border-radius:40px; cursor:pointer;
+    box-shadow:0 5px 0 #C99A1E;
+  }
+  .btn-restart:active{transform:translateY(3px); box-shadow:0 2px 0 #C99A1E;}
+
+  .confetti{position:absolute; top:-10px; width:8px; height:14px; opacity:.95; animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(260px) rotate(360deg); opacity:0;}}
+
+  footer.credit{text-align:center; color:var(--chalk); font-size:.72rem; opacity:.85; margin-top:16px; text-shadow:0 1px 4px rgba(0,0,0,.4);}
+
+  @media (prefers-reduced-motion:reduce){
+    .pennant, .marker.tug, .trophy, .confetti{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sun"></div>
+<div class="cloud cloud1"></div>
+<div class="cloud cloud2"></div>
+<div class="cloud cloud3"></div>
+
+<div class="bunting-wrap">
+  <div class="pennant-string"></div>
+  <div class="bunting" id="bunting"></div>
+</div>
+
+<div class="app">
+  <header>
+    <div class="badge-stamp">LOMBA<br>17<br>AGUSTUS</div>
+    <h1>Tarik Tambang Kemerdekaan</h1>
+    <p class="subtitle">Kuis Benar/Salah seputar Lembaga Negara Republik Indonesia</p>
+  </header>
+
+  <main class="stage">
+    <button class="mute-btn" id="muteBtn" aria-label="Aktifkan atau matikan musik latar" title="Musik latar">🔊</button>
+
+    <!-- SETUP -->
+    <section id="setup-screen">
+      <div class="team-form">
+        <div class="team-card merah">
+          <label for="nameA">Nama Tim Merah</label>
+          <input id="nameA" maxlength="16" value="Tim Merah">
+          <span class="key-hint">Shortcut: D = Benar &nbsp; A = Salah</span>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="team-card putih">
+          <label for="nameB">Nama Tim Putih</label>
+          <input id="nameB" maxlength="16" value="Tim Putih">
+          <span class="key-hint">Shortcut: L = Benar &nbsp; J = Salah</span>
+        </div>
+      </div>
+      <button class="btn-start" id="startBtn">🔥 Mulai Tarik!</button>
+      <p class="setup-hint">Setiap tim dapat soal berbeda. Jawab Benar/Salah lewat klik atau tombol keyboard. Jawaban tepat menarik tambang ke arahmu — tim yang berhasil menarik sampai ujung, menang!</p>
+    </section>
+
+    <!-- GAME -->
+    <section id="game-screen" class="hidden">
+      <div class="scoreboard">
+        <div class="team-name active" id="scoreA">Tim Merah</div>
+        <div class="round-label"><span id="roundNum">1</span> / <span id="totalRounds">12</span></div>
+        <div class="team-name" id="scoreB">Tim Putih</div>
+      </div>
+
+      <div class="rope-arena">
+        <div class="end-post left">
+          <div class="pole-flag"></div>
+          <div class="pole"></div>
+          <div class="label" id="labelA">Tim Merah</div>
+          <div class="key-hint">D / A</div>
+        </div>
+        <div class="rope-track">
+          <div class="zone z-left"></div>
+          <div class="zone z-right"></div>
+          <div class="center-line"></div>
+          <div class="rope-strand"></div>
+          <div class="marker" id="marker"></div>
+        </div>
+        <div class="end-post right">
+          <div class="pole-flag"></div>
+          <div class="pole"></div>
+          <div class="label" id="labelB">Tim Putih</div>
+          <div class="key-hint">L / J</div>
+        </div>
+      </div>
+
+      <p class="turn-hint">Giliran: <span id="turnName">Tim Merah</span> 💪</p>
+      <p class="turn-keys" id="turnKeys"></p>
+
+      <div class="question-card">
+        <span class="nail tl"></span><span class="nail tr"></span><span class="nail bl"></span><span class="nail br"></span>
+        <p class="question-eyebrow">Pernyataan — Benar atau Salah?</p>
+        <p class="question-text" id="question"></p>
+        <div class="options" id="options"></div>
+      </div>
+      <p class="feedback" id="feedback"></p>
+    </section>
+
+    <!-- END -->
+    <section id="end-screen" class="hidden">
+      <div class="end-content" id="endContent">
+        <span class="trophy">🏆</span>
+        <h2 class="winner-title" id="winnerText">Juara!</h2>
+        <p class="winner-sub" id="winnerSub">Selamat merayakan HUT Kemerdekaan RI!</p>
+        <button class="btn-restart" id="restartBtn">🔄 Main Lagi</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="credit">🇮🇩 Dirgahayu Republik Indonesia 🇮🇩</footer>
+</div>
+
+<script>
+(function(){
+  // ---------- bunting garland ----------
+  var buntingEl = document.getElementById('bunting');
+  var N = 16;
+  for(var i=0;i<N;i++){
+    var t = i/(N-1);
+    var droop = Math.sin(t*Math.PI) * 18;
+    var p = document.createElement('div');
+    p.className = 'pennant';
+    p.style.marginTop = droop + 'px';
+    p.style.animationDelay = (i*0.15) + 's';
+    buntingEl.appendChild(p);
+  }
+
+  // ---------- separate true/false question banks per team ----------
+  // s = pernyataan, a = true (Benar) / false (Salah)
+  var BANK_A = [ // soal untuk Tim Merah
+    {s:"DPR memiliki fungsi legislasi, anggaran, dan pengawasan.", a:true},
+    {s:"MPR merupakan lembaga tertinggi negara yang kedudukannya di atas semua lembaga negara lain.", a:false},
+    {s:"Presiden Indonesia menjabat sebagai kepala negara sekaligus kepala pemerintahan.", a:true},
+    {s:"Mahkamah Konstitusi berwenang mengadili perkara pidana korupsi.", a:false},
+    {s:"DPD berwenang membuat dan mengesahkan undang-undang secara mandiri tanpa DPR.", a:false},
+    {s:"Badan Pemeriksa Keuangan bertugas memeriksa pengelolaan keuangan negara.", a:true},
+    {s:"Komisi Yudisial berwenang mengangkat dan memberhentikan hakim agung secara langsung.", a:false},
+    {s:"Mahkamah Agung merupakan lembaga peradilan tertinggi dalam lingkungan peradilan umum.", a:true},
+    {s:"Anggota DPR dipilih melalui pemilihan umum.", a:true},
+    {s:"Dewan Pertimbangan Agung (DPA) masih menjadi salah satu lembaga tinggi negara hingga sekarang.", a:false},
+    {s:"MPR bertugas melantik Presiden dan Wakil Presiden hasil pemilihan umum.", a:true},
+    {s:"DPR dapat langsung memberhentikan Presiden tanpa melalui proses di Mahkamah Konstitusi.", a:false},
+    {s:"Fungsi anggaran DPR adalah membahas dan menyetujui RAPBN bersama Presiden.", a:true},
+    {s:"Sejak era reformasi hingga sekarang, Presiden selalu dipilih oleh MPR, bukan oleh rakyat.", a:false}
+  ];
+  var BANK_B = [ // soal untuk Tim Putih
+    {s:"DPD merupakan lembaga yang mewakili kepentingan daerah/provinsi di tingkat pusat.", a:true},
+    {s:"Mahkamah Konstitusi berwenang menguji undang-undang terhadap UUD 1945.", a:true},
+    {s:"BPK bertanggung jawab dan melapor hanya kepada Presiden saja.", a:false},
+    {s:"Komisi Yudisial bertugas menjaga dan menegakkan kehormatan, keluhuran martabat, serta perilaku hakim.", a:true},
+    {s:"Mahkamah Agung yang berwenang menguji undang-undang terhadap UUD 1945.", a:false},
+    {s:"Anggota DPD dipilih melalui pemilihan umum di setiap provinsi.", a:true},
+    {s:"MPR beranggotakan gabungan dari DPR dan DPD.", a:true},
+    {s:"Mahkamah Konstitusi berwenang memutus pembubaran partai politik.", a:true},
+    {s:"DPR memiliki wewenang untuk mengadili sengketa hasil pemilihan umum.", a:false},
+    {s:"Presiden dan Wakil Presiden Indonesia menjabat maksimal dua periode berturut-turut.", a:true},
+    {s:"Komisi Yudisial berwenang mengusulkan pengangkatan hakim agung.", a:true},
+    {s:"BPK merupakan bagian dari kekuasaan eksekutif yang berada di bawah kementerian.", a:false},
+    {s:"DPD memiliki hak untuk mengajukan rancangan undang-undang yang berkaitan dengan otonomi daerah.", a:true},
+    {s:"Fungsi pengawasan DPR adalah mengawasi pelaksanaan undang-undang dan kebijakan pemerintah.", a:true}
+  ];
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var tmp=a[i]; a[i]=a[j]; a[j]=tmp;
+    }
+    return a;
+  }
+
+  // ---------- state ----------
+  var ROUNDS_PER_TEAM = 6;
+  var TOTAL_ROUNDS = ROUNDS_PER_TEAM * 2;
+  var MAX_POS = 6;
+  var state = {
+    names:{A:'Tim Merah', B:'Tim Putih'},
+    position:0,
+    round:0,
+    turn:'A',
+    poolA:[], poolB:[],
+    idxA:0, idxB:0,
+    locked:false
+  };
+
+  var setupScreen = document.getElementById('setup-screen');
+  var gameScreen = document.getElementById('game-screen');
+  var endScreen = document.getElementById('end-screen');
+
+  var nameAInput = document.getElementById('nameA');
+  var nameBInput = document.getElementById('nameB');
+  var startBtn = document.getElementById('startBtn');
+  var restartBtn = document.getElementById('restartBtn');
+  var muteBtn = document.getElementById('muteBtn');
+
+  var scoreA = document.getElementById('scoreA');
+  var scoreB = document.getElementById('scoreB');
+  var labelA = document.getElementById('labelA');
+  var labelB = document.getElementById('labelB');
+  var turnName = document.getElementById('turnName');
+  var turnKeys = document.getElementById('turnKeys');
+  var roundNumEl = document.getElementById('roundNum');
+  var totalRoundsEl = document.getElementById('totalRounds');
+  var marker = document.getElementById('marker');
+  var questionEl = document.getElementById('question');
+  var optionsEl = document.getElementById('options');
+  var feedbackEl = document.getElementById('feedback');
+  var winnerText = document.getElementById('winnerText');
+  var winnerSub = document.getElementById('winnerSub');
+  var endContent = document.getElementById('endContent');
+
+  totalRoundsEl.textContent = TOTAL_ROUNDS;
+
+  // ================= AMBIENT BACKSOUND (Web Audio, no external files) =================
+  var audioCtx = null, masterGain = null, musicOn = true, chimeTimer = null;
+
+  function initAudio(){
+    if(audioCtx) return;
+    try{
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = musicOn ? 1 : 0;
+      masterGain.connect(audioCtx.destination);
+      startPad();
+      scheduleChime();
+    }catch(e){ /* audio not available, ignore silently */ }
+  }
+
+  function startPad(){
+    var padFreqs = [130.81, 164.81, 196.00, 246.94]; // C3 E3 G3 B3
+    padFreqs.forEach(function(freq, i){
+      var osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      var g = audioCtx.createGain();
+      g.gain.value = 0.04;
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start();
+
+      var lfo = audioCtx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.045 + i*0.012;
+      var lfoGain = audioCtx.createGain();
+      lfoGain.gain.value = 0.02;
+      lfo.connect(lfoGain);
+      lfoGain.connect(g.gain);
+      lfo.start();
+    });
+  }
+
+  var CHIME_NOTES = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50]; // pentatonic C D E G A C
+  function playChime(){
+    if(!audioCtx) return;
+    var freq = CHIME_NOTES[Math.floor(Math.random()*CHIME_NOTES.length)];
+    var osc = audioCtx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    var g = audioCtx.createGain();
+    var now = audioCtx.currentTime;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.05, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 2.3);
+  }
+  function scheduleChime(){
+    playChime();
+    var delay = 2400 + Math.random()*2800;
+    chimeTimer = setTimeout(scheduleChime, delay);
+  }
+
+  function toggleMusic(){
+    musicOn = !musicOn;
+    muteBtn.textContent = musicOn ? '🔊' : '🔇';
+    if(audioCtx){
+      masterGain.gain.setTargetAtTime(musicOn ? 1 : 0, audioCtx.currentTime, 0.15);
+      if(audioCtx.state === 'suspended' && musicOn) audioCtx.resume();
+    }
+  }
+  muteBtn.addEventListener('click', function(){
+    if(!audioCtx) initAudio();
+    else toggleMusic();
+  });
+
+  // ================= GAME FLOW =================
+  startBtn.addEventListener('click', function(){
+    var a = nameAInput.value.trim() || 'Tim Merah';
+    var b = nameBInput.value.trim() || 'Tim Putih';
+    state.names.A = a;
+    state.names.B = b;
+    state.position = 0;
+    state.round = 0;
+    state.idxA = 0; state.idxB = 0;
+    state.locked = false;
+    state.turn = Math.random() < 0.5 ? 'A' : 'B';
+    state.poolA = shuffle(BANK_A).slice(0, ROUNDS_PER_TEAM);
+    state.poolB = shuffle(BANK_B).slice(0, ROUNDS_PER_TEAM);
+
+    labelA.textContent = a;
+    labelB.textContent = b;
+    scoreA.textContent = a;
+    scoreB.textContent = b;
+
+    setupScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+
+    initAudio();
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+
+    updateMarker(false);
+    nextRound();
+  });
+
+  restartBtn.addEventListener('click', function(){
+    endScreen.classList.add('hidden');
+    setupScreen.classList.remove('hidden');
+  });
+
+  function updateMarker(animateTug){
+    var pct = 50 + (state.position/MAX_POS)*40;
+    marker.style.left = pct + '%';
+    if(animateTug){
+      marker.classList.remove('tug');
+      void marker.offsetWidth;
+      marker.classList.add('tug');
+    }
+  }
+
+  function updateTurnUI(){
+    scoreA.classList.toggle('active', state.turn === 'A');
+    scoreB.classList.toggle('active', state.turn === 'B');
+    turnName.textContent = state.turn === 'A' ? state.names.A : state.names.B;
+    turnKeys.innerHTML = state.turn === 'A'
+      ? 'Tekan <kbd>D</kbd> untuk Benar atau <kbd>A</kbd> untuk Salah'
+      : 'Tekan <kbd>L</kbd> untuk Benar atau <kbd>J</kbd> untuk Salah';
+  }
+
+  function currentItem(){
+    return state.turn === 'A' ? state.poolA[state.idxA] : state.poolB[state.idxB];
+  }
+
+  function nextRound(){
+    if(state.round >= TOTAL_ROUNDS){
+      finishByPosition();
+      return;
+    }
+    state.locked = false;
+    roundNumEl.textContent = state.round + 1;
+    updateTurnUI();
+    feedbackEl.textContent = '';
+    feedbackEl.className = 'feedback';
+
+    var item = currentItem();
+    questionEl.textContent = item.s;
+    renderOptions();
+  }
+
+  function renderOptions(){
+    optionsEl.innerHTML = '';
+    var keyTrue = state.turn === 'A' ? 'D' : 'L';
+    var keyFalse = state.turn === 'A' ? 'A' : 'J';
+
+    var trueBtn = document.createElement('button');
+    trueBtn.className = 'option-btn true-btn';
+    trueBtn.innerHTML = '<span class="key-badge">' + keyTrue + '</span><span>BENAR ✅</span>';
+    trueBtn.addEventListener('click', function(){ answer(true, trueBtn); });
+
+    var falseBtn = document.createElement('button');
+    falseBtn.className = 'option-btn false-btn';
+    falseBtn.innerHTML = '<span class="key-badge">' + keyFalse + '</span><span>SALAH ❌</span>';
+    falseBtn.addEventListener('click', function(){ answer(false, falseBtn); });
+
+    optionsEl.appendChild(trueBtn);
+    optionsEl.appendChild(falseBtn);
+  }
+
+  function triggerAnswer(isTrueChoice){
+    if(state.locked) return;
+    if(gameScreen.classList.contains('hidden')) return;
+    var btn = optionsEl.querySelector(isTrueChoice ? '.true-btn' : '.false-btn');
+    if(btn) answer(isTrueChoice, btn);
+  }
+
+  document.addEventListener('keydown', function(e){
+    if(e.repeat) return;
+    if(gameScreen.classList.contains('hidden')) return;
+    var key = e.key.toLowerCase();
+    if(state.turn === 'A'){
+      if(key === 'd') triggerAnswer(true);
+      else if(key === 'a') triggerAnswer(false);
+    } else {
+      if(key === 'l') triggerAnswer(true);
+      else if(key === 'j') triggerAnswer(false);
+    }
+  });
+
+  function answer(chosenBool, chosenBtn){
+    if(state.locked) return;
+    state.locked = true;
+
+    var item = currentItem();
+    var buttons = optionsEl.querySelectorAll('.option-btn');
+    buttons.forEach(function(b){ b.disabled = true; });
+
+    var isCorrect = (chosenBool === item.a);
+    var actingTeam = state.turn;
+    var actingName = actingTeam === 'A' ? state.names.A : state.names.B;
+    var correctBtn = optionsEl.querySelector(item.a ? '.true-btn' : '.false-btn');
+
+    correctBtn.classList.add('correct');
+    if(!isCorrect) chosenBtn.classList.add('wrong');
+    buttons.forEach(function(b){
+      if(b !== correctBtn && b !== chosenBtn) b.classList.add('dim');
+    });
+
+    if(actingTeam === 'A') state.idxA++; else state.idxB++;
+
+    if(isCorrect){
+      state.position += (actingTeam === 'A' ? -1 : 1);
+      if(state.position > MAX_POS) state.position = MAX_POS;
+      if(state.position < -MAX_POS) state.position = -MAX_POS;
+      updateMarker(true);
+      feedbackEl.textContent = 'Tarik! 💪 ' + actingName + ' menarik tambang satu langkah!';
+      feedbackEl.className = 'feedback ok';
+    } else {
+      feedbackEl.textContent = 'Yah, jawaban ' + actingName + ' kurang tepat. Tambang tidak bergerak.';
+      feedbackEl.className = 'feedback no';
+    }
+
+    state.round += 1;
+
+    setTimeout(function(){
+      if(Math.abs(state.position) >= MAX_POS){
+        var winner = state.position <= -MAX_POS ? 'A' : 'B';
+        finishGame(winner);
+        return;
+      }
+      if(state.round >= TOTAL_ROUNDS){
+        finishByPosition();
+        return;
+      }
+      state.turn = state.turn === 'A' ? 'B' : 'A';
+      nextRound();
+    }, 1300);
+  }
+
+  function finishByPosition(){
+    if(state.position < 0) finishGame('A');
+    else if(state.position > 0) finishGame('B');
+    else finishGame('draw');
+  }
+
+  function finishGame(winner){
+    gameScreen.classList.add('hidden');
+    endScreen.classList.remove('hidden');
+
+    if(winner === 'draw'){
+      winnerText.textContent = '🤝 Seri! Sama-sama Kuat!';
+      winnerSub.textContent = 'Tambang berhenti tepat di tengah. Coba lagi untuk cari jawaranya!';
+    } else {
+      var name = winner === 'A' ? state.names.A : state.names.B;
+      winnerText.textContent = '🏆 ' + name + ' Juara Tarik Tambang!';
+      winnerSub.textContent = 'Merdeka! Selamat merayakan HUT Kemerdekaan RI 🇮🇩';
+      launchConfetti();
+    }
+  }
+
+  function launchConfetti(){
+    var colors = ['#CE1126','#FFFFFF','#FFC93C'];
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduceMotion) return;
+    for(var i=0;i<26;i++){
+      var c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = (Math.random()*100) + '%';
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+      c.style.animationDuration = (1.4 + Math.random()*1.2) + 's';
+      c.style.animationDelay = (Math.random()*0.6) + 's';
+      c.style.borderRadius = Math.random() < 0.5 ? '50%' : '2px';
+      endContent.appendChild(c);
+      (function(el){
+        setTimeout(function(){ el.remove(); }, 3200);
+      })(c);
+    }
+  }
+})();
+</script>
+</body>
+</html>
